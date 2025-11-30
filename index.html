@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Геймификация Чтения Книг</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        h1 {
+            text-align: center;
+        }
+        form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .book {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .book h2 {
+            margin: 0 0 10px;
+        }
+        .checkpoint {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+        .checkpoint input {
+            margin-right: 10px;
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            form, .book {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Геймификация Чтения Книг</h1>
+    
+    <form id="addBookForm">
+        <label for="title">Название книги:</label>
+        <input type="text" id="title" required>
+        
+        <label for="pages">Общее количество страниц:</label>
+        <input type="number" id="pages" min="1" required>
+        
+        <label for="chunk">Размер chunk (n страниц на чекпоинт):</label>
+        <input type="number" id="chunk" min="1" required>
+        
+        <button type="submit">Добавить книгу</button>
+    </form>
+    
+    <div id="booksList"></div>
+
+    <script>
+        const books = JSON.parse(localStorage.getItem('books')) || [];
+
+        function saveBooks() {
+            localStorage.setItem('books', JSON.stringify(books));
+        }
+
+        function renderBooks() {
+            const booksList = document.getElementById('booksList');
+            booksList.innerHTML = '';
+            books.forEach((book, bookIndex) => {
+                const bookDiv = document.createElement('div');
+                bookDiv.classList.add('book');
+                
+                const title = document.createElement('h2');
+                title.textContent = `${book.title} (${book.pages} страниц)`;
+                bookDiv.appendChild(title);
+                
+                const chunks = Math.ceil(book.pages / book.chunk);
+                for (let i = 0; i < chunks; i++) {
+                    const start = i * book.chunk + 1;
+                    const end = Math.min((i + 1) * book.chunk, book.pages);
+                    const checkpoint = document.createElement('div');
+                    checkpoint.classList.add('checkpoint');
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = book.progress[i] || false;
+                    checkbox.addEventListener('change', () => {
+                        books[bookIndex].progress[i] = checkbox.checked;
+                        saveBooks();
+                    });
+                    
+                    const label = document.createElement('label');
+                    label.textContent = `Прочитано страницы ${start}-${end}`;
+                    
+                    checkpoint.appendChild(checkbox);
+                    checkpoint.appendChild(label);
+                    bookDiv.appendChild(checkpoint);
+                }
+                
+                booksList.appendChild(bookDiv);
+            });
+        }
+
+        document.getElementById('addBookForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('title').value;
+            const pages = parseInt(document.getElementById('pages').value);
+            const chunk = parseInt(document.getElementById('chunk').value);
+            
+            books.push({
+                title,
+                pages,
+                chunk,
+                progress: new Array(Math.ceil(pages / chunk)).fill(false)
+            });
+            
+            saveBooks();
+            renderBooks();
+            
+            document.getElementById('title').value = '';
+            document.getElementById('pages').value = '';
+            document.getElementById('chunk').value = '';
+        });
+
+        renderBooks();
+    </script>
+</body>
+</html>
