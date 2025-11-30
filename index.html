@@ -89,18 +89,46 @@
             padding: 0;
         }
         #bookMenu li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             margin: 5px 0;
         }
         #bookMenu a {
             text-decoration: none;
             color: #333;
-            display: block;
+            flex-grow: 1;
             padding: 8px;
             border-radius: 4px;
             transition: background-color 0.2s ease;
         }
         #bookMenu a:hover {
             background-color: #f0f0f0;
+        }
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #f44336;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 8px;
+            transition: color 0.2s ease;
+        }
+        .delete-btn:hover {
+            color: #d32f2f;
+        }
+        #clearAllBtn {
+            width: 100%;
+            padding: 10px;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        #clearAllBtn:hover {
+            background-color: #d32f2f;
         }
         @media (max-width: 600px) {
             body {
@@ -133,10 +161,11 @@
     <div id="bookMenu">
         <h3>Список книг</h3>
         <ul id="bookListMenu"></ul>
+        <button id="clearAllBtn">Очистить все книги</button>
     </div>
 
     <script>
-        const books = JSON.parse(localStorage.getItem('books')) || [];
+        let books = JSON.parse(localStorage.getItem('books')) || [];
 
         function saveBooks() {
             localStorage.setItem('books', JSON.stringify(books));
@@ -185,6 +214,7 @@
 
                 // Render menu item
                 const li = document.createElement('li');
+                
                 const a = document.createElement('a');
                 a.href = `#book-${bookIndex}`;
                 a.textContent = book.title;
@@ -206,6 +236,19 @@
                     targetCheckpoint.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 });
                 li.appendChild(a);
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.classList.add('delete-btn');
+                deleteBtn.textContent = '✕';
+                deleteBtn.addEventListener('click', () => {
+                    if (confirm(`Вы уверены, что хотите удалить книгу "${book.title}"?`)) {
+                        books.splice(bookIndex, 1);
+                        saveBooks();
+                        renderBooks();
+                    }
+                });
+                li.appendChild(deleteBtn);
+                
                 bookListMenu.appendChild(li);
             });
         }
@@ -229,6 +272,14 @@
             document.getElementById('title').value = '';
             document.getElementById('pages').value = '';
             document.getElementById('chunk').value = '';
+        });
+
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+            if (confirm('Вы уверены, что хотите очистить все книги? Это действие нельзя отменить.')) {
+                books = [];
+                saveBooks();
+                renderBooks();
+            }
         });
 
         renderBooks();
