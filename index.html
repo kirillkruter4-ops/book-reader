@@ -56,15 +56,57 @@
             display: flex;
             align-items: center;
             margin: 5px 0;
+            transition: transform 0.2s ease, background-color 0.2s ease;
         }
         .checkpoint input {
             margin-right: 10px;
+            cursor: pointer;
+        }
+        .checkpoint label {
+            transition: color 0.3s ease;
+        }
+        .checkpoint input:checked + label {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .checkpoint:active {
+            transform: scale(1.05);
+            background-color: #f0f0f0;
+        }
+        #bookMenu {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        #bookMenu h3 {
+            margin: 0 0 10px;
+            text-align: center;
+        }
+        #bookMenu ul {
+            list-style: none;
+            padding: 0;
+        }
+        #bookMenu li {
+            margin: 5px 0;
+        }
+        #bookMenu a {
+            text-decoration: none;
+            color: #333;
+            display: block;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+        }
+        #bookMenu a:hover {
+            background-color: #f0f0f0;
         }
         @media (max-width: 600px) {
             body {
                 padding: 10px;
             }
-            form, .book {
+            form, .book, #bookMenu {
                 padding: 15px;
             }
         }
@@ -87,6 +129,11 @@
     </form>
     
     <div id="booksList"></div>
+    
+    <div id="bookMenu">
+        <h3>Список книг</h3>
+        <ul id="bookListMenu"></ul>
+    </div>
 
     <script>
         const books = JSON.parse(localStorage.getItem('books')) || [];
@@ -97,10 +144,15 @@
 
         function renderBooks() {
             const booksList = document.getElementById('booksList');
+            const bookListMenu = document.getElementById('bookListMenu');
             booksList.innerHTML = '';
+            bookListMenu.innerHTML = '';
+
             books.forEach((book, bookIndex) => {
+                // Render book
                 const bookDiv = document.createElement('div');
                 bookDiv.classList.add('book');
+                bookDiv.id = `book-${bookIndex}`;
                 
                 const title = document.createElement('h2');
                 title.textContent = `${book.title} (${book.pages} страниц)`;
@@ -130,6 +182,31 @@
                 }
                 
                 booksList.appendChild(bookDiv);
+
+                // Render menu item
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = `#book-${bookIndex}`;
+                a.textContent = book.title;
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetBook = document.getElementById(`book-${bookIndex}`);
+                    let targetCheckpoint = targetBook.querySelector('.checkpoint:first-child');
+                    
+                    // Find the first unchecked checkpoint
+                    const checkpoints = targetBook.querySelectorAll('.checkpoint');
+                    for (let cp of checkpoints) {
+                        const cb = cp.querySelector('input');
+                        if (!cb.checked) {
+                            targetCheckpoint = cp;
+                            break;
+                        }
+                    }
+                    
+                    targetCheckpoint.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+                li.appendChild(a);
+                bookListMenu.appendChild(li);
             });
         }
 
